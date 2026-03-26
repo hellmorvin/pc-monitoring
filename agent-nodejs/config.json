@@ -1,0 +1,9 @@
+{
+  "server_url": "http://pc-monitoring12/api",
+  "hall_id": 1,
+  "hall_name": "Общий зал",
+  "update_interval": 10,
+  "name": "DESKTOP-G44EULT",
+  "auto_register": true,
+  "computer_id": 21
+}

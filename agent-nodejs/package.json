@@ -1,0 +1,17 @@
+{
+  "name": "pc-monitoring-agent",
+  "version": "3.0.0",
+  "type": "commonjs",
+  "description": "Agent for collecting PC statistics",
+  "main": "agent-final.js",
+  "scripts": {
+    "start": "node agent-final.js",
+    "start-hidden": "start-hidden.vbs",
+    "install": "install-service.bat",
+    "uninstall": "remove-service.bat"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "systeminformation": "^5.21.0"
+  }
+}
