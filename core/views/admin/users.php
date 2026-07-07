@@ -6,7 +6,6 @@
             <p class="page-description">Добавляйте и управляйте доступом к системе</p>
         </div>
         <button class="btn btn-primary" onclick="openAddUserModal()">
-            <span>👤</span>
             Новый пользователь
         </button>
     </div>
@@ -14,9 +13,7 @@
     <!-- Статистика пользователей -->
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-icon-wrapper blue">
-                <span>👥</span>
-            </div>
+
             <div class="stat-content">
                 <span class="stat-label">Всего пользователей</span>
                 <span class="stat-number"><?= count($users) ?></span>
@@ -25,9 +22,7 @@
         </div>
         
         <div class="stat-card">
-            <div class="stat-icon-wrapper green">
-                <span>👑</span>
-            </div>
+
             <div class="stat-content">
                 <span class="stat-label">Администраторы</span>
                 <span class="stat-number">
@@ -44,9 +39,7 @@
         </div>
         
         <div class="stat-card">
-            <div class="stat-icon-wrapper orange">
-                <span>🔧</span>
-            </div>
+
             <div class="stat-content">
                 <span class="stat-label">Инженеры</span>
                 <span class="stat-number">
@@ -63,13 +56,12 @@
         </div>
         
         <div class="stat-card">
-            <div class="stat-icon-wrapper purple">
-                <span>👁️</span>
+            <div class="stat-icon-wrapper gray">
             </div>
             <div class="stat-content">
                 <span class="stat-label">Операторы</span>
                 <span class="stat-number">
-                    <?php 
+                    <?php
                     $operatorCount = 0;
                     foreach ($users as $u) {
                         if ($u['role'] === 'operator') $operatorCount++;
@@ -86,12 +78,10 @@
     <div class="table-container">
         <div class="table-header">
             <h3 class="table-title">
-                <span class="table-icon">📋</span>
                 Список пользователей
             </h3>
             <div class="table-search">
                 <input type="text" class="table-search-input" id="userSearch" placeholder="Поиск пользователей..." oninput="filterUsers()">
-                <span class="table-search-icon">🔍</span>
             </div>
         </div>
         
@@ -126,9 +116,9 @@
                                 <span class="role-badge <?= $user['role'] ?>">
                                     <?php 
                                         $roleIcons = [
-                                            'admin' => '👑',
-                                            'engineer' => '🔧',
-                                            'operator' => '👁️'
+                                            'admin' => '',
+                                            'engineer' => '',
+                                            'operator' => ''
                                         ];
                                         $roleNames = [
                                             'admin' => 'Администратор',
@@ -139,28 +129,42 @@
                                     ?>
                                 </span>
                             </td>
-                            <td>
-                                <span class="status-badge active">
-                                    <span class="status-dot"></span>
-                                    Активен
-                                </span>
-                            </td>
+                            <!-- В колонке "Статус" замените содержимое -->
+<td>
+    <div class="status-selector">
+        <?php if ($user['username'] !== 'admin'): ?>
+            <button 
+                class="status-toggle-btn <?= $user['is_active'] ? 'active' : 'inactive' ?>" 
+                onclick="toggleUserStatus(<?= $user['id'] ?>, <?= $user['is_active'] ? 'false' : 'true' ?>)"
+                title="<?= $user['is_active'] ? 'Деактивировать' : 'Активировать' ?>"
+            >
+                <span class="status-dot <?= $user['is_active'] ? 'active-dot' : 'inactive-dot' ?>"></span>
+                <span class="status-text"><?= $user['is_active'] ? 'Активен' : 'Деактивирован' ?></span>
+                <span class="toggle-icon">↻</span>
+            </button>
+        <?php else: ?>
+            <span class="status-badge active">
+                <span class="status-dot"></span>
+                Активен (системный)
+            </span>
+        <?php endif; ?>
+    </div>
+</td>
                             <td>
                                 <div class="date-cell">
-                                    <span class="date-icon">📅</span>
                                     <?= date('d.m.Y', strtotime($user['created_at'])) ?>
                                     <span class="date-time"><?= date('H:i', strtotime($user['created_at'])) ?></span>
                                 </div>
                             </td>
                             <td>
                                 <div class="action-buttons">
-                                    <button class="action-btn edit" onclick="editUser(<?= $user['id'] ?>, '<?= $user['username'] ?>', '<?= $user['full_name'] ?>', '<?= $user['role'] ?>')">
-                                        <span class="action-icon">✏️</span>
+                                    <button class="action-btn edit" onclick='editUser(<?= (int)$user['id'] ?>, <?= json_encode($user['username']) ?>, <?= json_encode($user['full_name'] ?? '') ?>, <?= json_encode($user['role']) ?>)'>
+                                        <span >✏️</span>
                                         <span class="action-tooltip">Редактировать</span>
                                     </button>
                                     <?php if ($user['username'] !== 'admin'): ?>
                                         <button class="action-btn delete" onclick="deleteUser(<?= $user['id'] ?>, '<?= $user['username'] ?>')">
-                                            <span class="action-icon">🗑️</span>
+                                            <span>❌</span>
                                             <span class="action-tooltip">Удалить</span>
                                         </button>
                                     <?php endif; ?>
@@ -191,7 +195,6 @@
     <div class="modal-content">
         <div class="modal-header">
             <div class="modal-title">
-                <span class="modal-icon" id="userModalIcon">👤</span>
                 <span id="userModalTitle">Добавить пользователя</span>
             </div>
             <button class="modal-close" onclick="closeUserModal()">✕</button>
@@ -202,7 +205,6 @@
                 
                 <div class="form-group">
                     <label class="form-label">
-                        <span class="label-icon">👤</span>
                         Логин
                     </label>
                     <input type="text" name="username" id="username" class="form-input" placeholder="Введите логин" required>
@@ -210,7 +212,6 @@
                 
                 <div class="form-group">
                     <label class="form-label">
-                        <span class="label-icon">🔒</span>
                         Пароль
                     </label>
                     <input type="password" name="password" id="password" class="form-input" placeholder="Введите пароль" <?= !isset($_GET['edit']) ? 'required' : '' ?>>
@@ -219,7 +220,6 @@
                 
                 <div class="form-group">
                     <label class="form-label">
-                        <span class="label-icon">📝</span>
                         Полное имя
                     </label>
                     <input type="text" name="full_name" id="fullName" class="form-input" placeholder="Введите полное имя">
@@ -227,21 +227,19 @@
                 
                 <div class="form-group">
                     <label class="form-label">
-                        <span class="label-icon">⚡</span>
                         Роль
                     </label>
                     <select name="role" id="role" class="form-select" required>
                         <option value="">Выберите роль</option>
-                        <option value="admin">👑 Администратор</option>
-                        <option value="engineer">🔧 Инженер</option>
-                        <option value="operator">👁️ Оператор</option>
+                        <option value="admin">Администратор</option>
+                        <option value="engineer">Инженер</option>
+                        <option value="operator">Оператор</option>
                     </select>
                 </div>
                 
                 <div class="form-actions">
                     <button type="button" class="btn btn-outline" onclick="closeUserModal()">Отмена</button>
                     <button type="submit" class="btn btn-primary" id="submitBtn">
-                        <span id="submitIcon">➕</span>
                         <span id="submitText">Добавить пользователя</span>
                     </button>
                 </div>
@@ -251,230 +249,7 @@
 </div>
 
 <style>
-/* Дополнительные стили для страницы пользователей */
-.purple {
-    background: linear-gradient(135deg, #a855f7, #9333ea);
-}
-
-.user-avatar-small {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1.2rem;
-    color: white;
-    text-transform: uppercase;
-}
-
-.user-avatar-small.admin { background: linear-gradient(135deg, #ef4444, #dc2626); }
-.user-avatar-small.engineer { background: linear-gradient(135deg, #f59e0b, #d97706); }
-.user-avatar-small.operator { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-
-.user-info-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.user-name-display {
-    font-weight: 600;
-    color: var(--dark);
-}
-
-.user-fullname {
-    font-size: 0.85rem;
-    color: var(--gray);
-}
-
-.role-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 30px;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.role-badge.admin {
-    background: rgba(239, 68, 68, 0.1);
-    color: #dc2626;
-}
-
-.role-badge.engineer {
-    background: rgba(245, 158, 11, 0.1);
-    color: #d97706;
-}
-
-.role-badge.operator {
-    background: rgba(59, 130, 246, 0.1);
-    color: #2563eb;
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 30px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    background: rgba(34, 197, 94, 0.1);
-    color: #16a34a;
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    background: #22c55e;
-    border-radius: 50%;
-    display: inline-block;
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-.date-cell {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--dark);
-}
-
-.date-icon {
-    color: var(--gray);
-}
-
-.date-time {
-    font-size: 0.85rem;
-    color: var(--gray);
-    margin-left: 4px;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.action-btn {
-    width: 36px;
-    height: 36px;
-    border: none;
-    background: var(--gray-lightest);
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    transition: all var(--transition-fast);
-}
-
-.action-btn:hover {
-    transform: translateY(-2px);
-}
-
-.action-btn.edit:hover {
-    background: #3b82f6;
-    color: white;
-}
-
-.action-btn.delete:hover {
-    background: #ef4444;
-    color: white;
-}
-
-.action-tooltip {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--dark);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: all var(--transition-fast);
-    margin-bottom: 8px;
-}
-
-.action-btn:hover .action-tooltip {
-    opacity: 1;
-    visibility: visible;
-}
-
-.table-footer {
-    padding: 16px 24px;
-    border-top: 1px solid var(--gray-lightest);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: white;
-}
-
-.table-info {
-    color: var(--gray);
-    font-size: 0.9rem;
-}
-
-.table-pagination {
-    display: flex;
-    gap: 4px;
-}
-
-.pagination-btn {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--gray-lightest);
-    background: white;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-}
-
-.pagination-btn:hover:not(:disabled) {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-}
-
-.pagination-btn.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-}
-
-.pagination-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.form-hint {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.85rem;
-    color: var(--gray);
-}
-
-/* Анимация для строк таблицы */
-.user-row {
-    transition: all var(--transition-fast);
-}
-
-.user-row:hover {
-    background: var(--gray-lightest);
-    transform: scale(1.01);
-    box-shadow: var(--shadow-md);
-}
+/* Стили страницы вынесены в /public/css/white-minimal.css */
 </style>
 
 <script>
@@ -482,9 +257,12 @@ let currentUserId = null;
 
 function openAddUserModal() {
     document.getElementById('userModalTitle').textContent = 'Добавить пользователя';
-    document.getElementById('userModalIcon').textContent = '👤';
-    document.getElementById('submitIcon').textContent = '➕';
+    const userModalIcon = document.getElementById('userModalIcon');
+    const submitIcon = document.getElementById('submitIcon');
+    if (userModalIcon) userModalIcon.textContent = '👤';
+    if (submitIcon) submitIcon.textContent = '➕';
     document.getElementById('submitText').textContent = 'Добавить пользователя';
+    currentUserId = null;
     document.getElementById('userId').value = '';
     document.getElementById('username').value = '';
     document.getElementById('password').value = '';
@@ -498,11 +276,14 @@ function openAddUserModal() {
 }
 
 function editUser(id, username, fullName, role) {
+    currentUserId = String(id || '');
     document.getElementById('userModalTitle').textContent = 'Редактировать пользователя';
-    document.getElementById('userModalIcon').textContent = '✏️';
-    document.getElementById('submitIcon').textContent = '💾';
+    const userModalIcon = document.getElementById('userModalIcon');
+    const submitIcon = document.getElementById('submitIcon');
+    if (userModalIcon) userModalIcon.textContent = '✏️';
+    if (submitIcon) submitIcon.textContent = '💾';
     document.getElementById('submitText').textContent = 'Сохранить изменения';
-    document.getElementById('userId').value = id;
+    document.getElementById('userId').value = currentUserId;
     document.getElementById('username').value = username;
     document.getElementById('fullName').value = fullName || '';
     document.getElementById('role').value = role;
@@ -514,6 +295,8 @@ function editUser(id, username, fullName, role) {
 }
 
 function closeUserModal() {
+    currentUserId = null;
+    document.getElementById('userId').value = '';
     document.getElementById('userModal').style.display = 'none';
     document.body.style.overflow = 'auto';
 }
@@ -563,6 +346,32 @@ window.onclick = function(event) {
     const modal = document.getElementById('userModal');
     if (event.target === modal) {
         closeUserModal();
+    }
+}
+
+function toggleUserStatus(userId, currentStatus) {
+    const action = currentStatus ? 'деактивировать' : 'активировать';
+    const confirmMsg = `Вы уверены, что хотите ${action} этого пользователя?`;
+    
+    if (confirm(confirmMsg)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/users';
+        
+        const userIdInput = document.createElement('input');
+        userIdInput.type = 'hidden';
+        userIdInput.name = 'user_id';
+        userIdInput.value = userId;
+        
+        const toggleInput = document.createElement('input');
+        toggleInput.type = 'hidden';
+        toggleInput.name = 'toggle_status';
+        toggleInput.value = '1';
+        
+        form.appendChild(userIdInput);
+        form.appendChild(toggleInput);
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 </script>

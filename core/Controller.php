@@ -22,7 +22,10 @@ class Controller {
     }
     
     protected function requireRole($role) {
-        if (!isset($_SESSION['user_role']) || ($_SESSION['user_role'] !== $role && $_SESSION['user_role'] !== 'admin')) {
+        $requiredRole = strtolower(trim((string)$role));
+        $sessionRole = strtolower(trim((string)($_SESSION['user_role'] ?? '')));
+
+        if ($sessionRole === '' || ($sessionRole !== $requiredRole && $sessionRole !== 'admin')) {
             $this->redirect('/auth/login');
         }
     }
@@ -37,5 +40,38 @@ class Controller {
         header('Content-Type: application/json');
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
         exit();
+    }
+    protected function launchTvnViewerForComputer($computer) {
+        $ip = trim((string)($computer['ip_address'] ?? ''));
+        if ($ip === '' || !preg_match('/^[a-zA-Z0-9.\-:]+$/', $ip)) {
+            $_SESSION['error'] = 'Не указан корректный IP адрес компьютера';
+            return false;
+        }
+
+        $viewer = realpath(__DIR__ . '/../Release_x86_Bin/tvnviewer.exe');
+        if (!$viewer || !file_exists($viewer)) {
+            $_SESSION['error'] = 'tvnviewer.exe не найден в Release_x86_Bin';
+            return false;
+        }
+
+        $workDir = dirname($viewer);
+        $cmd = 'start "" /D "' . str_replace('"', '', $workDir) . '" "' . str_replace('"', '', $viewer) . '" -host=' . $ip . ' -port=5900';
+        $handle = @popen($cmd, 'r');
+        if (is_resource($handle)) {
+            @pclose($handle);
+            $_SESSION['success'] = 'Запуск подключения к ' . htmlspecialchars((string)($computer['name'] ?? $ip));
+            return true;
+        }
+
+        $_SESSION['error'] = 'Не удалось запустить tvnviewer.exe';
+        return false;
+    }
+
+    protected function redirectBackToRoleDashboard() {
+        $role = $_SESSION['user_role'] ?? 'operator';
+        if ($role === 'admin') {
+            $this->redirect('/admin/computers');
+        }
+        $this->redirect('/' . $role . '/dashboard');
     }
 }

@@ -1,452 +1,193 @@
 <div class="operator-dashboard">
     <div class="dashboard-header">
-        <h1>Панель оператора</h1>
-        <div class="last-update">
-            Последнее обновление: <?= date('H:i:s') ?>
-        </div>
+        <h1>Мониторинг компьютеров</h1>
+        <div class="last-update"><?= date('H:i:s') ?></div>
     </div>
-    
+
     <div class="stats-cards">
         <div class="stat-card">
-            <div class="stat-icon">🖥️</div>
             <div class="stat-info">
                 <span class="stat-label">Всего ПК</span>
                 <span class="stat-number"><?= $stats['total'] ?? 0 ?></span>
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon">✅</div>
             <div class="stat-info">
                 <span class="stat-label">Онлайн</span>
                 <span class="stat-number online"><?= $stats['online'] ?? 0 ?></span>
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon">❌</div>
+            <div class="stat-info">
+                <span class="stat-label">Ремонт/проблемы</span>
+                <span class="stat-number away"><?= $stats['issues'] ?? 0 ?></span>
+            </div>
+        </div>
+        <div class="stat-card">
             <div class="stat-info">
                 <span class="stat-label">Оффлайн</span>
                 <span class="stat-number offline"><?= $stats['offline'] ?? 0 ?></span>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">⚠️</div>
-            <div class="stat-info">
-                <span class="stat-label">Проблемные</span>
-                <span class="stat-number warning"><?= $stats['issues'] ?? 0 ?></span>
+    </div>
+
+    <div class="filters-bar">
+        <div class="filters-row">
+            <div class="filter-group">
+                <label>Поиск</label>
+                <input id="operatorSearch" type="text" placeholder="Название или IP..." oninput="filterComputers()">
             </div>
+            <div class="filter-group">
+                <label>Статус</label>
+                <select id="operatorStatusFilter" onchange="filterComputers()">
+                    <option value="all">Все статусы</option>
+                    <option value="online">Онлайн</option>
+                    <option value="offline">Оффлайн</option>
+                    <option value="rebooting">Перезагрузка</option>
+                    <option value="maintenance">Сломана/ремонт</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Зал</label>
+                <select id="operatorHallFilter" onchange="filterComputers()">
+                    <option value="all">Все залы</option>
+                    <?php foreach ($halls as $hall): ?>
+                        <option value="<?= $hall['id'] ?>"><?= htmlspecialchars($hall['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <button type="button" onclick="clearFilters()" class="btn-reset">Сброс</button>
         </div>
     </div>
 
-    <div class="computers-grid">
-        <?php foreach ($halls as $hall): ?>
-            <div class="hall-card">
-                <div class="hall-header" onclick="toggleHall(<?= $hall['id'] ?>)">
-                    <h2><?= htmlspecialchars($hall['name']) ?></h2>
-                    <span class="toggle-icon">▼</span>
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: flex-end;">
+        <button class="btn btn-outline" onclick="collapseAllHalls()">Свернуть все</button>
+        <button class="btn btn-outline" onclick="expandAllHalls()">Развернуть все</button>
+    </div>
+
+    <?php foreach ($halls as $hall): ?>
+        <div class="hall-section" data-hall-id="<?= $hall['id'] ?>">
+            <div class="hall-section-header" onclick="toggleHall(<?= $hall['id'] ?>)">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <h2 style="margin: 0;"><?= htmlspecialchars($hall['name']) ?></h2>
+                    <span class="hall-stats">
+                        <span class="hall-computers"><?= $hall['computers_count'] ?? 0 ?> компьютеров</span>
+                        <span class="hall-online"><?= $hall['online_count'] ?? 0 ?> онлайн</span>
+                    </span>
                 </div>
-                
-                <div class="hall-content" id="hall-<?= $hall['id'] ?>" style="display: block;">
-                    <?php if (empty($computersByHall[$hall['name']])): ?>
-                        <div class="empty-hall">
-                            <p>В этом зале нет компьютеров</p>
-                        </div>
-                    <?php else: ?>
-                        <div class="computers-list">
-                            <?php foreach ($computersByHall[$hall['name']] as $computer): 
-                                // Получаем реальный статус
-                                $realStatus = $computer['real_status'] ?? $computer['status'];
-                                $isOnline = ($realStatus == 'online');
-                                
-                                // Получаем данные загрузки
-                                $cpuLoad = $isOnline ? (isset($computer['current_cpu']) ? floatval($computer['current_cpu']) : 0) : 0;
-                                $cpuLoadRound = round($cpuLoad);
-                                
-                                $ramPercent = 0;
-                                if ($isOnline) {
-                                    if (isset($computer['current_ram_percent']) && $computer['current_ram_percent'] > 0) {
-                                        $ramPercent = floatval($computer['current_ram_percent']);
-                                    } elseif (isset($computer['current_ram']) && isset($computer['ram_total']) && $computer['ram_total'] > 0) {
-                                        $ramPercent = round(($computer['current_ram'] / $computer['ram_total']) * 100);
-                                    }
-                                }
-                                $ramPercentRound = round($ramPercent);
-                                
-                                $diskPercent = 0;
-                                if ($isOnline) {
-                                    if (isset($computer['current_disk_percent']) && $computer['current_disk_percent'] > 0) {
-                                        $diskPercent = floatval($computer['current_disk_percent']);
-                                    } elseif (isset($computer['current_disk']) && isset($computer['disk_total']) && $computer['disk_total'] > 0) {
-                                        $diskPercent = round(($computer['current_disk'] / $computer['disk_total']) * 100);
-                                    }
-                                }
-                                $diskPercentRound = round($diskPercent);
-                                
-                                // Цвета для прогресс-баров
-                                $cpuColor = $cpuLoadRound > 70 ? '#dc3545' : ($cpuLoadRound > 40 ? '#ffc107' : '#2196f3');
-                                $ramColor = $ramPercentRound > 70 ? '#dc3545' : ($ramPercentRound > 40 ? '#ffc107' : '#4caf50');
-                                $diskColor = $diskPercentRound > 70 ? '#dc3545' : ($diskPercentRound > 40 ? '#ffc107' : '#ff9800');
-                                
-                                // Статус
-                                $statusColor = $realStatus == 'online' ? '#2e7d32' : '#c62828';
-                                $statusText = $realStatus == 'online' ? '🟢 Онлайн' : '⚪ Оффлайн';
-                            ?>
-                                <div class="computer-card <?= $realStatus ?>" onclick="location.href='/operator/viewComputer/<?= $computer['id'] ?>'">
-                                    <div class="computer-header">
-                                        <div>
-                                            <span class="computer-name"><?= htmlspecialchars($computer['name']) ?></span>
-                                            <?php if (isset($computer['cpu_model']) && $computer['cpu_model']): ?>
-                                                <span class="computer-model"><?= htmlspecialchars($computer['cpu_model']) ?></span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <span class="status-indicator <?= $realStatus ?>" style="background: <?= $statusColor ?>;">
-                                            <?= $statusText ?>
-                                        </span>
-                                    </div>
-                                    
-                                    <div class="computer-specs">
-                                        <div class="spec-item">
-                                            <div class="spec-header">
-                                                <span class="spec-label">💻 CPU</span>
-                                                <span class="spec-value" style="color: <?= $cpuColor ?>;"><?= $isOnline ? $cpuLoadRound . '%' : '—' ?></span>
-                                            </div>
-                                            <div class="progress-container">
-                                                <div class="progress-bar" style="width: <?= $cpuLoad ?>%; background: <?= $cpuColor ?>;"></div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="spec-item">
-                                            <div class="spec-header">
-                                                <span class="spec-label">🧠 RAM</span>
-                                                <span class="spec-value" style="color: <?= $ramColor ?>;"><?= $isOnline ? $ramPercentRound . '%' : '—' ?></span>
-                                            </div>
-                                            <div class="progress-container">
-                                                <div class="progress-bar" style="width: <?= $ramPercent ?>%; background: <?= $ramColor ?>;"></div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="spec-item">
-                                            <div class="spec-header">
-                                                <span class="spec-label">💾 Диск</span>
-                                                <span class="spec-value" style="color: <?= $diskColor ?>;"><?= $isOnline ? $diskPercentRound . '%' : '—' ?></span>
-                                            </div>
-                                            <div class="progress-container">
-                                                <div class="progress-bar" style="width: <?= $diskPercent ?>%; background: <?= $diskColor ?>;"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="computer-footer">
-                                        <span class="ip-address">🌐 <?= $computer['ip_address'] ?? 'IP не указан' ?></span>
-                                        <span class="last-seen">🕒 <?= $computer['last_seen'] ? date('H:i', strtotime($computer['last_seen'])) : 'Никогда' ?></span>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <button class="toggle-icon">▼</button>
             </div>
-        <?php endforeach; ?>
+            
+            <div class="hall-content">
+                <?php if (empty($computersByHall[$hall['name']])): ?>
+                    <div class="empty-hall">В этом зале нет компьютеров</div>
+                <?php else: ?>
+                    <div class="computers-grid">
+                        <?php foreach ($computersByHall[$hall['name']] as $computer): ?>
+                            <?php
+                            $role = 'operator';
+                            include __DIR__ . '/../components/computer_card.php';
+                            ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endforeach; ?>
+
+    <div id="noResults" class="empty-state" style="display:none;">
+        По текущим фильтрам компьютеры не найдены.
     </div>
 </div>
 
-<style>
-.operator-dashboard {
-    padding: 24px;
-    background: #f5f5f5;
-    min-height: 100vh;
-}
-
-.dashboard-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.dashboard-header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin: 0;
-}
-
-.last-update {
-    padding: 6px 12px;
-    background: white;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    color: #666;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-.stats-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    margin-bottom: 32px;
-}
-
-.stat-card {
-    background: white;
-    border-radius: 20px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    transition: transform 0.2s;
-}
-
-.stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.stat-icon {
-    font-size: 2rem;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f8f9fa;
-    border-radius: 16px;
-}
-
-.stat-info {
-    flex: 1;
-}
-
-.stat-label {
-    display: block;
-    font-size: 0.8rem;
-    color: #666;
-    margin-bottom: 4px;
-}
-
-.stat-number {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #1a1a1a;
-}
-
-.stat-number.online {
-    color: #2e7d32;
-}
-
-.stat-number.offline {
-    color: #c62828;
-}
-
-.stat-number.warning {
-    color: #ed6c02;
-}
-
-.computers-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.hall-card {
-    background: white;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-
-.hall-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.hall-header:hover {
-    background: #f0f0f0;
-}
-
-.hall-header h2 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin: 0;
-}
-
-.toggle-icon {
-    font-size: 1.2rem;
-    color: #666;
-    transition: transform 0.2s;
-}
-
-.hall-content {
-    padding: 20px;
-    border-top: 1px solid #e0e0e0;
-}
-
-.computers-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-}
-
-.computer-card {
-    background: #fafafa;
-    border-radius: 16px;
-    padding: 16px;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 1px solid #e0e0e0;
-}
-
-.computer-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    border-color: #2196f3;
-}
-
-.computer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.computer-name {
-    font-weight: 600;
-    font-size: 1rem;
-    color: #1a1a1a;
-    display: block;
-}
-
-.computer-model {
-    display: block;
-    font-size: 0.7rem;
-    color: #999;
-    margin-top: 4px;
-}
-
-.status-indicator {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: white;
-}
-
-.computer-specs {
-    margin-bottom: 16px;
-}
-
-.spec-item {
-    margin-bottom: 12px;
-}
-
-.spec-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 6px;
-}
-
-.spec-label {
-    font-size: 0.75rem;
-    color: #666;
-}
-
-.spec-value {
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.progress-container {
-    background: #e0e0e0;
-    border-radius: 10px;
-    height: 6px;
-    overflow: hidden;
-}
-
-.progress-bar {
-    height: 100%;
-    border-radius: 10px;
-    transition: width 0.3s ease;
-}
-
-.computer-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 12px;
-    border-top: 1px solid #e0e0e0;
-    font-size: 0.7rem;
-    color: #999;
-}
-
-.empty-hall {
-    text-align: center;
-    padding: 32px;
-    color: #999;
-}
-
-/* Адаптивность */
-@media (max-width: 768px) {
-    .operator-dashboard {
-        padding: 16px;
-    }
-    
-    .stats-cards {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-    
-    .computers-list {
-        grid-template-columns: 1fr;
-    }
-    
-    .stat-card {
-        padding: 12px;
-    }
-    
-    .stat-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 1.5rem;
-    }
-    
-    .stat-number {
-        font-size: 1.3rem;
-    }
-}
-</style>
-
 <script>
 function toggleHall(hallId) {
-    const content = document.getElementById('hall-' + hallId);
-    const icon = event.currentTarget.querySelector('.toggle-icon');
-    
-    if (content.style.display === 'none') {
-        content.style.display = 'block';
-        icon.textContent = '▼';
-    } else {
-        content.style.display = 'none';
-        icon.textContent = '▶';
+    const section = document.querySelector(`.hall-section[data-hall-id="${hallId}"]`);
+    if (section) {
+        section.classList.toggle('collapsed');
+        let states = JSON.parse(localStorage.getItem('operatorHallStates') || '{}');
+        states[hallId] = section.classList.contains('collapsed');
+        localStorage.setItem('operatorHallStates', JSON.stringify(states));
     }
 }
 
-// Автообновление каждые 30 секунд
-let refreshInterval = setInterval(function() {
-    location.reload();
-}, 30000);
+function saveHallState(hallId, isCollapsed) {
+    let states = JSON.parse(localStorage.getItem('operatorHallStates') || '{}');
+    states[hallId] = isCollapsed;
+    localStorage.setItem('operatorHallStates', JSON.stringify(states));
+}
 
-window.addEventListener('beforeunload', function() {
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-    }
+function loadHallStates() {
+    const states = JSON.parse(localStorage.getItem('operatorHallStates') || '{}');
+    document.querySelectorAll('.hall-section').forEach(section => {
+        const hallId = section.dataset.hallId;
+        if (states[hallId]) {
+            section.classList.add('collapsed');
+        }
+    });
+}
+
+function collapseAllHalls() {
+    document.querySelectorAll('.hall-section').forEach(section => {
+        section.classList.add('collapsed');
+        saveHallState(section.dataset.hallId, true);
+    });
+}
+
+function expandAllHalls() {
+    document.querySelectorAll('.hall-section').forEach(section => {
+        section.classList.remove('collapsed');
+        saveHallState(section.dataset.hallId, false);
+    });
+}
+
+function filterComputers() {
+    const search = (document.getElementById('operatorSearch')?.value || '').toLowerCase().trim();
+    const status = document.getElementById('operatorStatusFilter')?.value || 'all';
+    const hall = document.getElementById('operatorHallFilter')?.value || 'all';
+
+    let totalVisible = 0;
+    document.querySelectorAll('.hall-section').forEach(section => {
+        const hallId = section.dataset.hallId;
+        const cards = section.querySelectorAll('.computers-grid .computer-product-card');
+        let visibleInHall = 0;
+
+        cards.forEach(card => {
+            const name = card.dataset.computerName || '';
+            const ip = card.dataset.computerIp || '';
+            const realStatus = card.dataset.computerStatus || '';
+            const manualStatus = card.dataset.computerManualStatus || '';
+            const cardHall = card.dataset.computerHall || '';
+
+            const matchesSearch = !search || name.includes(search) || ip.includes(search);
+            const matchesStatus = status === 'all' || realStatus === status || manualStatus === status;
+            const matchesHall = hall === 'all' || hallId === hall || cardHall === hall;
+            const visible = matchesSearch && matchesStatus && matchesHall;
+
+            card.style.display = visible ? '' : 'none';
+            if (visible) visibleInHall++;
+        });
+
+        section.style.display = visibleInHall > 0 ? '' : 'none';
+        totalVisible += visibleInHall;
+    });
+
+    const noResults = document.getElementById('noResults');
+    if (noResults) noResults.style.display = totalVisible === 0 ? 'block' : 'none';
+}
+
+function clearFilters() {
+    document.getElementById('operatorSearch').value = '';
+    document.getElementById('operatorStatusFilter').value = 'all';
+    document.getElementById('operatorHallFilter').value = 'all';
+    filterComputers();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadHallStates();
+    filterComputers();
 });
+
+let autoRefresh = setInterval(() => { location.reload(); }, 30000);
+window.addEventListener('beforeunload', () => { clearInterval(autoRefresh); });
 </script>

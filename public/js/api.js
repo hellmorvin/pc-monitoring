@@ -1,6 +1,8 @@
 // API клиент для работы с сервером
 const API = {
-    baseUrl: '/api',
+    baseUrl: (typeof window.buildApiUrl === 'function')
+        ? window.buildApiUrl('')
+        : '/index.php?url=api',
     
     // Обновить статус компьютера (для агента)
     async updateComputerStatus(data) {

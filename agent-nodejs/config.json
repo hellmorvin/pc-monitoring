@@ -1,9 +1,18 @@
 {
-  "server_url": "http://pc-monitoring12/api",
+  "server_url": "http://monitor:81/api",
+  "extra_server_urls": [],
+  "register_name_mode": "sequential",
   "hall_id": 1,
-  "hall_name": "Общий зал",
+  "hall_name": "Main Hall",
   "update_interval": 10,
   "name": "DESKTOP-G44EULT",
   "auto_register": true,
-  "computer_id": 21
+  "verbose": true,
+  "rdp": {
+    "enabled": true,
+    "auto_enable": true,
+    "port": 3389
+  },
+  "_agent_machine_key": "DESKTOP-G44EULT",
+  "computer_id": 18
 }

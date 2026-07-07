@@ -1,284 +1,170 @@
-
-
 <div class="computers-page">
     <!-- Заголовок с действиями -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div class="page-header">
         <div>
-            <h1 style="font-size: 2.5rem; font-weight: 700; color: #1a1a1a; margin-bottom: 8px;">Мониторинг компьютеров</h1>
-            <p style="color: #666; font-size: 1.1rem;">Отслеживайте состояние всех компьютеров в реальном времени</p>
+            <h1 class="page-title">Мониторинг компьютеров</h1>
+            <p class="page-description">Отслеживайте состояние всех компьютеров в реальном времени</p>
         </div>
-        <button class="btn btn-primary" onclick="openAddComputerModal()" style="padding: 12px 24px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem;">
-            <span>➕</span> Добавить компьютер
+        <button class="btn btn-primary" onclick="openAddComputerModal()">
+            <i class="fa-solid fa-plus"></i> Добавить компьютер
         </button>
     </div>
 
     <!-- Статистика -->
-    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px;">
-        <div style="background: white; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <div style="width: 50px; height: 50px; background: #e3f2fd; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #1976d2;">🖥️</div>
-            <div>
-                <div style="font-size: 0.85rem; color: #666;">Всего компьютеров</div>
-                <div style="font-size: 1.8rem; font-weight: 700; color: #1a1a1a;"><?= count($computers) ?? 0 ?></div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-info">
+                <span class="stat-label">Всего компьютеров</span>
+                <span class="stat-number"><?= $stats['total'] ?? 0 ?></span>
             </div>
         </div>
-        
-        <div style="background: white; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <div style="width: 50px; height: 50px; background: #e8f5e9; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #2e7d32;">✅</div>
-            <div>
-                <div style="font-size: 0.85rem; color: #666;">Онлайн</div>
-                <div style="font-size: 1.8rem; font-weight: 700; color: #2e7d32;"><?= $stats['online'] ?? 0 ?></div>
-                <div style="font-size: 0.75rem; color: #999;">сейчас в сети</div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <span class="stat-label">Онлайн</span>
+                <span class="stat-number online"><?= $stats['online'] ?? 0 ?></span>
             </div>
         </div>
-        
-        <div style="background: white; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <div style="width: 50px; height: 50px; background: #ffebee; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #c62828;">❌</div>
-            <div>
-                <div style="font-size: 0.85rem; color: #666;">Оффлайн</div>
-                <div style="font-size: 1.8rem; font-weight: 700; color: #c62828;"><?= $stats['offline'] ?? 0 ?></div>
-                <div style="font-size: 0.75rem; color: #999;">требуют внимания</div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <span class="stat-label">Оффлайн</span>
+                <span class="stat-number" style="color: var(--danger);"><?= $stats['offline'] ?? 0 ?></span>
             </div>
         </div>
-        
-        <div style="background: white; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <div style="width: 50px; height: 50px; background: #fff3e0; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #ef6c00;">⚠️</div>
-            <div>
-                <div style="font-size: 0.85rem; color: #666;">Проблемные</div>
-                <div style="font-size: 1.8rem; font-weight: 700; color: #ef6c00;"><?= $stats['issues'] ?? 0 ?></div>
-                <div style="font-size: 0.75rem; color: #999;">нужна проверка</div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <span class="stat-label">Не на связи</span>
+                <span class="stat-number" style="color: var(--warning);"><?= $stats['away'] ?? 0 ?></span>
             </div>
         </div>
     </div>
 
     <!-- Фильтры -->
-    <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="font-size: 1.1rem; font-weight: 600; color: #1a1a1a;">🔍 Фильтры и поиск</h3>
-            <button onclick="clearFilters()" style="padding: 8px 16px; background: none; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer;">🔄 Сбросить</button>
-        </div>
-        
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
-            <div>
-                <label style="font-size: 0.85rem; color: #666; display: block; margin-bottom: 5px;">Поиск</label>
-                <input type="text" id="searchInput" placeholder="Название или IP..." oninput="filterComputers()" style="width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
+    <div class="filters-bar">
+        <div class="filters-row">
+            <div class="filter-group">
+                <label>Поиск</label>
+                <input type="text" id="searchInput" placeholder="Название или IP..." oninput="filterComputers()">
             </div>
-            
-            <div>
-                <label style="font-size: 0.85rem; color: #666; display: block; margin-bottom: 5px;">Статус</label>
-                <select id="statusFilter" onchange="filterComputers()" style="width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
+            <div class="filter-group">
+                <label>Статус</label>
+                <select id="statusFilter" onchange="filterComputers()">
                     <option value="all">Все статусы</option>
                     <option value="online">Онлайн</option>
                     <option value="offline">Оффлайн</option>
-                    <option value="away">Отсутствует</option>
+                    <option value="away">Не на связи</option>
+                    <option value="rebooting">Перезагрузка</option>
+                    <option value="maintenance">Сломана/ремонт</option>
                 </select>
             </div>
-            
-            <div>
-                <label style="font-size: 0.85rem; color: #666; display: block; margin-bottom: 5px;">Зал</label>
-                <select id="hallFilter" onchange="filterComputers()" style="width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
+            <div class="filter-group">
+                <label>Зал</label>
+                <select id="hallFilter" onchange="filterComputers()">
                     <option value="all">Все залы</option>
-                    <?php foreach ($halls as $hall): ?>
-                        <option value="<?= $hall['id'] ?>"><?= htmlspecialchars($hall['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <!-- Сетка компьютеров -->
-    <!-- Сетка компьютеров -->
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;" id="computersGrid">
-    <?php foreach ($halls as $hall): ?>
-        <?php if (!empty($computersByHall[$hall['name']])): ?>
-            <?php foreach ($computersByHall[$hall['name']] as $computer): ?>
-                <?php 
-                // Получаем реальный статус
-                $realStatus = $computer['real_status'] ?? $computer['status'];
-                $isOnline = ($realStatus == 'online');
-                
-                // Данные для загрузки
-                $cpuLoad = $isOnline ? (isset($computer['current_cpu']) ? floatval($computer['current_cpu']) : 0) : 0;
-                
-                $ramPercent = 0;
-                if ($isOnline) {
-                    if (isset($computer['current_ram_percent']) && $computer['current_ram_percent'] > 0) {
-                        $ramPercent = floatval($computer['current_ram_percent']);
-                    } elseif (isset($computer['current_ram']) && isset($computer['ram_total']) && $computer['ram_total'] > 0) {
-                        $ramPercent = round(($computer['current_ram'] / $computer['ram_total']) * 100);
-                    }
-                }
-                
-                $diskPercent = 0;
-                if ($isOnline) {
-                    if (isset($computer['current_disk_percent']) && $computer['current_disk_percent'] > 0) {
-                        $diskPercent = floatval($computer['current_disk_percent']);
-                    } elseif (isset($computer['current_disk']) && isset($computer['disk_total']) && $computer['disk_total'] > 0) {
-                        $diskPercent = round(($computer['current_disk'] / $computer['disk_total']) * 100);
-                    }
-                }
-                
-                // Плашка загруженности
-                if (!$isOnline) {
-                    $loadIcon = '⚪';
-                    $loadText = 'Оффлайн';
-                    $loadColor = '#6c757d';
-                    $avgLoad = 0;
-                } else {
-                    $avgLoad = ($cpuLoad + $ramPercent + $diskPercent) / 3;
-                    if ($avgLoad > 70) {
-                        $loadIcon = '🔴';
-                        $loadText = 'Высокая';
-                        $loadColor = '#dc3545';
-                    } elseif ($avgLoad > 40) {
-                        $loadIcon = '🟡';
-                        $loadText = 'Средняя';
-                        $loadColor = '#ffc107';
-                    } elseif ($avgLoad > 10) {
-                        $loadIcon = '🟢';
-                        $loadText = 'Низкая';
-                        $loadColor = '#28a745';
-                    } else {
-                        $loadIcon = '⚪';
-                        $loadText = 'Минимальная';
-                        $loadColor = '#6c757d';
-                    }
-                }
-                
-               // В карточке компьютера
-$realStatus = $computer['real_status'] ?? $computer['status'];
-
-// Цвета для статуса
-$statusColor = $realStatus == 'online' ? '#2e7d32' : '#c62828';
-$statusBg = $realStatus == 'online' ? '#e8f5e9' : '#ffebee';
-$statusText = $realStatus == 'online' ? '🟢 Онлайн' : '⚪ Оффлайн';
-
-// Используйте $realStatus везде вместо $computer['status']
-                ?>
-                
-                <div class="computer-card" 
-                     data-computer-id="<?= $computer['id'] ?>"
-                     data-computer-name="<?= strtolower($computer['name']) ?>"
-                     data-computer-ip="<?= $computer['ip_address'] ?? '' ?>"
-                     data-computer-status="<?= $realStatus ?>"
-                     data-computer-hall="<?= $hall['id'] ?>"
-                     onclick="showComputerDetails(<?= $computer['id'] ?>)"
-                     style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; border-left: 4px solid <?= $statusColor ?>;">
-                    
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                        <div>
-                            <h3 style="font-size: 1.2rem; font-weight: 600; color: #1a1a1a; margin-bottom: 5px;"><?= htmlspecialchars($computer['name']) ?></h3>
-                            <span style="font-size: 0.85rem; display: inline-block; padding: 4px 8px; border-radius: 20px; background: <?= $statusBg ?>; color: <?= $statusColor ?>;">
-                                <?= $statusText ?>
-                            </span>
-                        </div>
-                        <div class="computer-actions">
-                            <button class="computer-action-btn delete-btn" data-id="<?= $computer['id'] ?>" data-name="<?= htmlspecialchars($computer['name']) ?>">
-                                🗑️
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <div style="margin: 15px 0;">
-                        <!-- CPU -->
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                            <span style="width: 24px;">💻</span>
-                            <div style="flex: 1; height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
-                                <div style="height: 100%; width: <?= $cpuLoad ?>%; background: <?= $isOnline ? '#2196f3' : '#e0e0e0' ?>; border-radius: 4px;"></div>
-                            </div>
-                            <span style="min-width: 45px; text-align: right; font-size: 0.9rem;"><?= $isOnline ? round($cpuLoad) . '%' : '—' ?></span>
-                        </div>
-                        
-                        <!-- RAM -->
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                            <span style="width: 24px;">🧠</span>
-                            <div style="flex: 1; height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
-                                <div style="height: 100%; width: <?= $ramPercent ?>%; background: <?= $isOnline ? '#4caf50' : '#e0e0e0' ?>; border-radius: 4px;"></div>
-                            </div>
-                            <span style="min-width: 45px; text-align: right; font-size: 0.9rem;"><?= $isOnline ? round($ramPercent) . '%' : '—' ?></span>
-                        </div>
-                        
-                        <!-- DISK -->
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span style="width: 24px;">💾</span>
-                            <div style="flex: 1; height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
-                                <div style="height: 100%; width: <?= $diskPercent ?>%; background: <?= $isOnline ? '#ff9800' : '#e0e0e0' ?>; border-radius: 4px;"></div>
-                            </div>
-                            <span style="min-width: 45px; text-align: right; font-size: 0.9rem;"><?= $isOnline ? round($diskPercent) . '%' : '—' ?></span>
-                        </div>
-                    </div>
-                    
-                    <!-- Плашка загруженности -->
-                    <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 1.5rem;"><?= $loadIcon ?></span>
-                        <div style="flex: 1;">
-                            <div style="font-weight: 600; color: <?= $loadColor ?>;"><?= $loadText ?> загруженность</div>
-                            <div style="font-size: 0.8rem; color: #666;">Среднее: <?= $isOnline ? round($avgLoad) . '%' : '—' ?></div>
-                        </div>
-                    </div>
-                    
-                    <!-- IP и время -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0; font-size: 0.9rem; color: #666;">
-                        <span><span>🌐</span> <?= $computer['ip_address'] ?? 'IP не указан' ?></span>
-                        <span><span>🕒</span> <?= $computer['last_seen'] ? date('H:i', strtotime($computer['last_seen'])) : 'Нет данных' ?></span>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    <?php endforeach; ?>
-</div>
-
-
-<!-- Модальное окно для просмотра деталей -->
-<div id="computerDetailsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
-    <div style="max-width: 900px; margin: 50px auto; background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; border-bottom: 1px solid #f0f0f0;">
-            <div style="display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 600;">
-                <span>🖥️</span> <span>Информация о компьютере</span>
-            </div>
-            <button onclick="closeDetailsModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; width: 36px; height: 36px; border-radius: 8px;">✕</button>
-        </div>
-        <div class="modal-body" id="computerDetailsContent" style="padding: 30px;">
-            <div style="text-align: center; padding: 50px;">⏳ Загрузка...</div>
-        </div>
-    </div>
-</div>
-
-<!-- Модальное окно для добавления компьютера -->
-<div id="addComputerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
-    <div style="max-width: 500px; margin: 100px auto; background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; border-bottom: 1px solid #f0f0f0;">
-            <div style="display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 600;">
-                <span>➕</span> <span>Добавить компьютер</span>
-            </div>
-            <button onclick="closeAddComputerModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
-        </div>
-        <div style="padding: 30px;">
-            <form method="POST" action="/admin/computers">
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Название компьютера</label>
-                    <input type="text" name="name" required style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
-                </div>
-                
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Зал</label>
-                    <select name="hall_id" required style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
-                        <option value="">Выберите зал</option>
+                    <?php if (isset($halls) && is_array($halls)): ?>
                         <?php foreach ($halls as $hall): ?>
                             <option value="<?= $hall['id'] ?>"><?= htmlspecialchars($hall['name']) ?></option>
                         <?php endforeach; ?>
-                    </select>
+                    <?php endif; ?>
+                </select>
+            </div>
+            <button type="button" class="btn btn-outline btn-reset" onclick="clearFilters()">Сбросить</button>
+        </div>
+    </div>
+
+    <!-- Кнопки управления залами -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: flex-end;">
+        <button class="btn btn-outline" onclick="collapseAllHalls()">Свернуть все</button>
+        <button class="btn btn-outline" onclick="expandAllHalls()">Развернуть все</button>
+    </div>
+
+    <!-- Залы с возможностью сворачивания -->
+    <?php if (isset($halls) && is_array($halls)): ?>
+        <?php foreach ($halls as $hall): ?>
+            <div class="hall-section" data-hall-id="<?= $hall['id'] ?>">
+                <div class="hall-section-header" onclick="toggleHall(<?= $hall['id'] ?>)">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <h2 style="margin: 0;"><?= htmlspecialchars($hall['name']) ?></h2>
+                        <span class="hall-stats">
+                            <span class="hall-computers"><?= $computersByHall[$hall['name']] ? count($computersByHall[$hall['name']]) : 0 ?> компьютеров</span>
+                            <span class="hall-online"><?= $hall['online_count'] ?? 0 ?> онлайн</span>
+                        </span>
+                    </div>
+                    <button class="toggle-icon">▼</button>
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">IP адрес (можно оставить пустым)</label>
-                    <input type="text" name="ip_address" style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px;">
+                <div class="hall-content">
+                    <?php if (empty($computersByHall[$hall['name']])): ?>
+                        <div class="empty-hall" style="text-align: center; padding: 40px; color: #999;">
+                            В этом зале нет компьютеров
+                        </div>
+                    <?php else: ?>
+                        <div class="computers-grid">
+                            <?php foreach ($computersByHall[$hall['name']] as $computer): ?>
+                                <?php
+                                $role = 'admin';
+                                $allHalls = $halls;
+                                include __DIR__ . '/../components/computer_card.php';
+                                ?>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
-                
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" onclick="closeAddComputerModal()" style="padding: 12px 24px; background: none; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer;">Отмена</button>
-                    <button type="submit" style="padding: 12px 24px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer;">➕ Добавить</button>
-                </div>
-            </form>
+            </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
+
+    <div id="noResults" class="empty-state" style="display:none;">
+        По текущим фильтрам компьютеры не найдены.
+    </div>
+
+    <!-- Модальное окно для просмотра деталей -->
+    <div id="computerDetailsModal" class="modern-modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-circle-info"></i> Информация о компьютере</div>
+                <button class="modal-close" onclick="closeDetailsModal()">✕</button>
+            </div>
+            <div class="modal-body" id="computerDetailsContent">
+                <div class="empty-state">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления компьютера -->
+    <div id="addComputerModal" class="modern-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-desktop"></i> Добавить компьютер</div>
+                <button class="modal-close" onclick="closeAddComputerModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/admin/computers" id="computerForm">
+                    <input type="hidden" name="id" id="computerId" value="">
+                    <div class="form-group">
+                        <label class="form-label">Название компьютера</label>
+                        <input type="text" name="name" required class="form-input" placeholder="Введите название">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Зал</label>
+                        <select name="hall_id" required class="form-select">
+                            <option value="">Выберите зал</option>
+                            <?php if (isset($halls) && is_array($halls)): ?>
+                                <?php foreach ($halls as $hall): ?>
+                                    <option value="<?= $hall['id'] ?>"><?= htmlspecialchars($hall['name']) ?></option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">IP адрес (можно оставить пустым)</label>
+                        <input type="text" name="ip_address" class="form-input" placeholder="Например: 192.168.1.100">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeAddComputerModal()">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -286,30 +172,134 @@ $statusText = $realStatus == 'online' ? '🟢 Онлайн' : '⚪ Оффлай�
 <script>
 let currentChart = null;
 
-// Фильтрация
+function toggleHall(hallId) {
+    const section = document.querySelector(`.hall-section[data-hall-id="${hallId}"]`);
+    if (section) {
+        section.classList.toggle('collapsed');
+        saveHallState(hallId, section.classList.contains('collapsed'));
+    }
+}
+
+function saveHallState(hallId, isCollapsed) {
+    let states = JSON.parse(localStorage.getItem('adminHallStates') || '{}');
+    states[hallId] = isCollapsed;
+    localStorage.setItem('adminHallStates', JSON.stringify(states));
+}
+
+function loadHallStates() {
+    const states = JSON.parse(localStorage.getItem('adminHallStates') || '{}');
+    document.querySelectorAll('.hall-section').forEach(section => {
+        const hallId = section.dataset.hallId;
+        if (states[hallId]) {
+            section.classList.add('collapsed');
+        }
+    });
+}
+
+function collapseAllHalls() {
+    document.querySelectorAll('.hall-section').forEach(section => {
+        section.classList.add('collapsed');
+        saveHallState(section.dataset.hallId, true);
+    });
+}
+
+function expandAllHalls() {
+    document.querySelectorAll('.hall-section').forEach(section => {
+        section.classList.remove('collapsed');
+        saveHallState(section.dataset.hallId, false);
+    });
+}
+
+function getApiCandidates(path) {
+    const clean = String(path || '').replace(/^\/+/, '');
+    const candidates = [];
+    const origin = window.location.origin || '';
+
+    if (typeof window.buildApiUrl === 'function') {
+        candidates.push(window.buildApiUrl(clean));
+    }
+
+    const appBase = window.APP_BASE || '';
+    candidates.push(appBase + '/index.php?url=api/' + clean);
+    candidates.push('/index.php?url=api/' + clean);
+    candidates.push('/api/' + clean);
+    if (origin) {
+        candidates.push(origin + '/index.php?url=api/' + clean);
+        candidates.push(origin + '/monitor/index.php?url=api/' + clean);
+    }
+    candidates.push('http://monitor/index.php?url=api/' + clean);
+    candidates.push('http://localhost/monitor/index.php?url=api/' + clean);
+
+    return [...new Set(candidates)];
+}
+
+async function fetchApiJson(path) {
+    const candidates = getApiCandidates(path);
+    let lastError = null;
+
+    for (const url of candidates) {
+        try {
+            const response = await fetch(url, { cache: 'no-store' });
+            const text = await response.text();
+            let data = null;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                data = null;
+            }
+
+            if (response.ok && data) {
+                return data;
+            }
+
+            if (!response.ok) {
+                lastError = new Error(`HTTP ${response.status}`);
+                continue;
+            }
+        } catch (error) {
+            lastError = error;
+        }
+    }
+
+    const err = lastError || new Error('API request failed');
+    err._apiCandidates = candidates;
+    throw err;
+}
+
 function filterComputers() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     const statusFilter = document.getElementById('statusFilter').value;
     const hallFilter = document.getElementById('hallFilter').value;
     
-    const cards = document.querySelectorAll('.computer-card');
-    let visibleCount = 0;
+    let totalVisible = 0;
     
-    cards.forEach(card => {
-        const name = card.dataset.computerName;
-        const ip = card.dataset.computerIp;
-        const status = card.dataset.computerStatus;
-        const hall = card.dataset.computerHall;
+    document.querySelectorAll('.hall-section').forEach(section => {
+        const cards = section.querySelectorAll('.computers-grid .computer-product-card');
+        let visibleInHall = 0;
         
-        const matchesSearch = !searchTerm || name.includes(searchTerm) || ip.includes(searchTerm);
-        const matchesStatus = statusFilter === 'all' || status === statusFilter;
-        const matchesHall = hallFilter === 'all' || hall === hallFilter;
+        cards.forEach(card => {
+            const name = card.dataset.computerName || '';
+            const ip = card.dataset.computerIp || '';
+            const status = card.dataset.computerStatus || '';
+            const cardHall = card.dataset.computerHall || '';
+            
+            const matchesSearch = !searchTerm || name.includes(searchTerm) || ip.includes(searchTerm);
+            const matchesStatus = statusFilter === 'all' || status === statusFilter;
+            const matchesHall = hallFilter === 'all' || cardHall === hallFilter;
+            
+            const isVisible = matchesSearch && matchesStatus && matchesHall;
+            card.style.display = isVisible ? '' : 'none';
+            if (isVisible) visibleInHall++;
+        });
         
-        const isVisible = matchesSearch && matchesStatus && matchesHall;
-        
-        card.style.display = isVisible ? 'block' : 'none';
-        if (isVisible) visibleCount++;
+        section.style.display = visibleInHall > 0 ? '' : 'none';
+        totalVisible += visibleInHall;
     });
+    
+    const noResults = document.getElementById('noResults');
+    if (noResults) {
+        noResults.style.display = totalVisible === 0 ? 'block' : 'none';
+    }
 }
 
 function clearFilters() {
@@ -319,37 +309,38 @@ function clearFilters() {
     filterComputers();
 }
 
-// Модальные окна
 function openAddComputerModal() {
+    const form = document.getElementById('computerForm');
+    if (form) form.reset();
+    const idInput = document.getElementById('computerId');
+    if (idInput) idInput.value = '';
     document.getElementById('addComputerModal').style.display = 'block';
 }
 
 function closeAddComputerModal() {
+    const idInput = document.getElementById('computerId');
+    if (idInput) idInput.value = '';
     document.getElementById('addComputerModal').style.display = 'none';
 }
 
-// Показать детали компьютера
 async function showComputerDetails(computerId) {
     const modal = document.getElementById('computerDetailsModal');
     const content = document.getElementById('computerDetailsContent');
     
     modal.style.display = 'block';
-    content.innerHTML = '<div style="text-align: center; padding: 50px;">⏳ Загрузка...</div>';
+    content.innerHTML = '<div style="text-align: center; padding: 50px;">Загрузка...</div>';
     
     try {
-        const response = await fetch('/api/computer/' + computerId);
-        const data = await response.json();
-        
-        console.log('📥 Получены данные:', data);
+        const data = await fetchApiJson('computer/' + computerId);
         
         if (data.success) {
             displayComputerDetails(data.computer, data.latest, data.hall);
         } else {
-            content.innerHTML = '<div style="text-align: center; padding: 50px; color: red;">❌ ' + (data.error || 'Ошибка загрузки') + '</div>';
+            content.innerHTML = '<div style="text-align: center; padding: 50px; color: red;">' + (data.error || 'Ошибка загрузки') + '</div>';
         }
     } catch (error) {
-        console.error('❌ Ошибка:', error);
-        content.innerHTML = '<div style="text-align: center; padding: 50px; color: red;">🔌 Ошибка соединения</div>';
+        console.error('Ошибка:', error);
+        content.innerHTML = '<div style="text-align: center; padding: 30px; color: red;">Ошибка соединения</div>';
     }
 }
 
@@ -361,224 +352,217 @@ function displayComputerDetails(computer, latest, hall) {
         currentChart = null;
     }
     
-    console.log('📥 Данные от сервера:', latest);
+    const lastPingMs = computer.last_seen ? new Date(String(computer.last_seen).replace(' ', 'T')).getTime() : NaN;
+    const isOnline = Number.isFinite(lastPingMs) && Date.now() - lastPingMs >= 0 && Date.now() - lastPingMs < 60000;
+    const status = isOnline ? 'online' : 'offline';
     
-    // Получаем статус из данных компьютера
-    const status = computer.real_status || computer.status;
-    
-    // Определяем цвета статуса
     let statusColor, statusBg, statusText;
-    if (status === 'online') {
-        statusColor = '#2e7d32';
-        statusBg = '#e8f5e9';
-        statusText = '🟢 Онлайн';
+    if (status === 'maintenance') {
+        statusColor = '#7b2ffc';
+        statusBg = 'rgba(123, 47, 252, 0.1)';
+        statusText = 'Сломана/ремонт';
+    } else if (status === 'rebooting') {
+        statusColor = '#ffb700';
+        statusBg = 'rgba(255, 183, 0, 0.1)';
+        statusText = 'Перезагрузка';
+    } else if (status === 'online') {
+        statusColor = '#00ff88';
+        statusBg = 'rgba(0, 255, 136, 0.1)';
+        statusText = 'Онлайн';
+    } else if (status === 'away') {
+        statusColor = '#ffb700';
+        statusBg = 'rgba(255, 183, 0, 0.1)';
+        statusText = 'Не на связи';
     } else if (status === 'offline') {
-        statusColor = '#c62828';
-        statusBg = '#ffebee';
-        statusText = '⚪ Оффлайн';
+        statusColor = '#ff0040';
+        statusBg = 'rgba(255, 0, 64, 0.1)';
+        statusText = 'Оффлайн';
     } else {
-        statusColor = '#ed6c02';
-        statusBg = '#fff3e0';
-        statusText = '🟡 Отсутствует';
+        statusColor = '#b0b8c8';
+        statusBg = 'rgba(255, 255, 255, 0.05)';
+        statusText = 'Неизвестно';
     }
     
-    // Если данных нет, показываем заглушку
-    if (!latest) {
-        content.innerHTML = '<div style="text-align: center; padding: 50px; color: #666;">Нет данных для отображения</div>';
-        return;
-    }
+    latest = latest || {};
     
-    // CPU данные с проверкой
+    const toNumber = (value, fallback = 0) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : fallback;
+    };
+
     const cpuModel = latest.cpu_model || 'Не определяется';
     const cpuCores = latest.cpu_cores || '?';
-    const cpuPercent = latest.cpu_load ? latest.cpu_load.toFixed(1) : '0';
-    const cpuTemp = latest.cpu_temp ? latest.cpu_temp + '°C' : '—';
+    const cpuLoadNum = toNumber(latest.cpu_load, 0);
+    const cpuPercent = cpuLoadNum.toFixed(1);
+    const cpuTempNum = Number(latest.cpu_temp);
+    const cpuTemp = Number.isFinite(cpuTempNum) && cpuTempNum > 0 ? cpuTempNum.toFixed(1) + '°C' : '—';
     
-    // RAM данные
-    const ramTotal = latest.ram_total ? latest.ram_total.toFixed(2) : '0';
-    const ramUsed = latest.ram_used ? latest.ram_used.toFixed(2) : '0';
+    const ramTotalNum = toNumber(latest.ram_total, 0);
+    const ramUsedNum = toNumber(latest.ram_used, 0);
+    const ramTotal = ramTotalNum.toFixed(2);
+    const ramUsed = ramUsedNum.toFixed(2);
     
-    // Вычисляем RAM процент если его нет
-    let ramPercent = latest.ram_percent;
-    if (!ramPercent && latest.ram_used && latest.ram_total && latest.ram_total > 0) {
-        ramPercent = (latest.ram_used / latest.ram_total * 100).toFixed(1);
+    let ramPercentNum = toNumber(latest.ram_percent, 0);
+    if (!ramPercentNum && ramUsedNum > 0 && ramTotalNum > 0) {
+        ramPercentNum = (ramUsedNum / ramTotalNum * 100);
     }
-    ramPercent = ramPercent || '0';
+    const ramPercent = ramPercentNum.toFixed(1);
     
     const ramType = latest.ram_type || 'Не определяется';
     const ramSpeed = latest.ram_speed ? latest.ram_speed + ' MHz' : '—';
     
-    // DISK данные
-    const diskTotal = latest.disk_total ? latest.disk_total.toFixed(2) : '0';
-    const diskUsed = latest.disk_used ? latest.disk_used.toFixed(2) : '0';
+    const diskTotalNum = toNumber(latest.disk_total, 0);
+    const diskUsedNum = toNumber(latest.disk_used, 0);
+    const diskTotal = diskTotalNum.toFixed(2);
+    const diskUsed = diskUsedNum.toFixed(2);
     
-    // Вычисляем DISK процент если его нет
-    let diskPercent = latest.disk_percent;
-    if (!diskPercent && latest.disk_used && latest.disk_total && latest.disk_total > 0) {
-        diskPercent = (latest.disk_used / latest.disk_total * 100).toFixed(1);
+    let diskPercentNum = toNumber(latest.disk_percent, 0);
+    if (!diskPercentNum && diskUsedNum > 0 && diskTotalNum > 0) {
+        diskPercentNum = (diskUsedNum / diskTotalNum * 100);
     }
-    diskPercent = diskPercent || '0';
+    const diskPercent = diskPercentNum.toFixed(1);
     
     const diskType = latest.disk_type || 'Не определяется';
     
-    // GPU данные
     const gpuName = latest.gpu_name || 'Не определяется';
-    const gpuLoad = latest.gpu_load || '0';
-    const gpuTemp = latest.gpu_temp ? latest.gpu_temp + '°C' : '—';
+    const gpuLoad = toNumber(latest.gpu_load, 0).toFixed(1);
+    const gpuTempNum = Number(latest.gpu_temp);
+    const gpuTemp = Number.isFinite(gpuTempNum) && gpuTempNum > 0 ? gpuTempNum.toFixed(1) + '°C' : '—';
     
-    // Системные данные
     const motherboard = latest.motherboard || 'Не определяется';
     const os = latest.os || 'Не определяется';
     const processes = latest.processes || '0';
     const uptime = latest.uptime ? formatUptime(latest.uptime) : '—';
     
     content.innerHTML = `
-        <div style="padding: 20px;">
-            <!-- Заголовок -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid #f0f0f0;">
-                <div style="font-size: 2rem; font-weight: 700; color: #1a1a1a;">${computer.name}</div>
-                <span style="padding: 8px 16px; border-radius: 30px; font-weight: 600; background: ${statusBg}; color: ${statusColor};">
+        <div class="computer-details-modal">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--text);">${computer.name}</div>
+                <span style="padding: 8px 16px; border-radius: 30px; font-weight: 600; background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusColor}40;">
                     ${statusText}
                 </span>
             </div>
             
-            <!-- Базовая информация -->
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
                 <div>
-                    <div style="font-size: 0.85rem; color: #666;">IP адрес</div>
-                    <div style="font-size: 1.1rem; font-weight: 600; color: #1a1a1a;">${computer.ip_address || '—'}</div>
+                    <div style="font-size: 0.85rem; color: var(--muted);">IP адрес</div>
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text);">${computer.ip_address || '—'}</div>
                 </div>
                 <div>
-                    <div style="font-size: 0.85rem; color: #666;">Зал</div>
-                    <div style="font-size: 1.1rem; font-weight: 600; color: #1a1a1a;">${hall?.name || '—'}</div>
+                    <div style="font-size: 0.85rem; color: var(--muted);">Зал</div>
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text);">${hall?.name || '—'}</div>
                 </div>
                 <div>
-                    <div style="font-size: 0.85rem; color: #666;">Последнее обновление</div>
-                    <div style="font-size: 1.1rem; font-weight: 600; color: #1a1a1a;">${computer.last_seen ? new Date(computer.last_seen).toLocaleString() : '—'}</div>
+                    <div style="font-size: 0.85rem; color: var(--muted);">Последнее обновление</div>
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text);">${computer.last_seen ? new Date(computer.last_seen).toLocaleString() : '—'}</div>
                 </div>
                 <div>
-                    <div style="font-size: 0.85rem; color: #666;">Операционная система</div>
-                    <div style="font-size: 1.1rem; font-weight: 600; color: #1a1a1a;">${os}</div>
+                    <div style="font-size: 0.85rem; color: var(--muted);">Операционная система</div>
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text);">${os}</div>
                 </div>
             </div>
             
-            <!-- Процессор -->
-            <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span>💻</span> Процессор
-                </h3>
+            <div style="margin-bottom: 25px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-microchip" style="color: var(--primary);"></i> Процессор</h3>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Модель</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${cpuModel}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Модель</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${cpuModel}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Ядра</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${cpuCores}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Ядра</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${cpuCores}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Загрузка</div>
-                        <div style="font-weight: 700; font-size: 1.2rem; color: #2196f3;">${cpuPercent}%</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Загрузка</div>
+                        <div style="font-weight: 700; font-size: 1.2rem; color: var(--primary);">${cpuPercent}%</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Температура</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${cpuTemp}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Температура</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${cpuTemp}</div>
                     </div>
                 </div>
             </div>
             
-            <!-- Оперативная память -->
-            <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span>🧠</span> Оперативная память
-                </h3>
+            <div style="margin-bottom: 25px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-memory" style="color: var(--success);"></i> Оперативная память</h3>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Использовано</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${ramUsed} / ${ramTotal} GB</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Использовано</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${ramUsed} / ${ramTotal} GB</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Загрузка</div>
-                        <div style="font-weight: 700; font-size: 1.2rem; color: #4caf50;">${ramPercent}%</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Загрузка</div>
+                        <div style="font-weight: 700; font-size: 1.2rem; color: var(--success);">${ramPercent}%</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Тип</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${ramType}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Тип</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${ramType}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Частота</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${ramSpeed}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Частота</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${ramSpeed}</div>
                     </div>
                 </div>
             </div>
             
-            <!-- Диск -->
-            <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span>💾</span> Диск
-                </h3>
+            <div style="margin-bottom: 25px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-hard-drive" style="color: var(--warning);"></i> Диск</h3>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Использовано</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${diskUsed} / ${diskTotal} GB</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Использовано</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${diskUsed} / ${diskTotal} GB</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Загрузка</div>
-                        <div style="font-weight: 700; font-size: 1.2rem; color: #ff9800;">${diskPercent}%</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Загрузка</div>
+                        <div style="font-weight: 700; font-size: 1.2rem; color: var(--warning);">${diskPercent}%</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Тип</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${diskType}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Тип</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${diskType}</div>
                     </div>
                 </div>
             </div>
             
-            <!-- Видеокарта -->
-            <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span>🎮</span> Видеокарта
-                </h3>
+            <div style="margin-bottom: 25px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-gamepad" style="color: var(--secondary);"></i> Видеокарта</h3>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Модель</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${gpuName}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Модель</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${gpuName}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Загрузка</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${gpuLoad}%</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Загрузка</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${gpuLoad}%</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Температура</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${gpuTemp}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Температура</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${gpuTemp}</div>
                     </div>
                 </div>
             </div>
             
-            <!-- Система -->
-            <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span>⚙️</span> Система
-                </h3>
+            <div style="margin-bottom: 25px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-gear" style="color: var(--primary);"></i> Система</h3>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Материнская плата</div>
-                        <div style="font-weight: 600; font-size: 1rem; color: #333;">${motherboard}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Материнская плата</div>
+                        <div style="font-weight: 600; font-size: 1rem; color: var(--text);">${motherboard}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Процессы</div>
-                        <div style="font-weight: 700; font-size: 1.2rem; color: #2196f3;">${processes}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Процессы</div>
+                        <div style="font-weight: 700; font-size: 1.2rem; color: var(--primary);">${processes}</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.8rem; color: #666;">Время работы</div>
-                        <div style="font-weight: 700; font-size: 1.2rem; color: #ff9800;">${uptime}</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">Время работы</div>
+                        <div style="font-weight: 700; font-size: 1.2rem; color: var(--warning);">${uptime}</div>
                     </div>
                 </div>
             </div>
             
-            <!-- График -->
-            <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
-                    <span>📊</span> <span style="font-size: 1.1rem;">История загрузки CPU/RAM</span>
+            <div style="margin-top: 30px; padding: 20px; background: var(--surface-2); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 1.1rem; color: var(--text);"><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> История загрузки CPU/RAM</span>
                 </div>
                 <div style="height: 300px; position: relative;">
                     <canvas id="historyChart"></canvas>
@@ -606,24 +590,13 @@ function formatUptime(seconds) {
 }
 
 async function loadComputerHistory(computerId) {
-    console.log('📊 Загрузка истории для компьютера:', computerId);
-    
     try {
-        const response = await fetch('/api/history/' + computerId);
-        const data = await response.json();
-        
-        console.log('📊 Ответ от сервера:', data);
+        const data = await fetchApiJson('history/' + computerId);
         
         if (data.success && data.history && data.history.length > 0) {
-            console.log(`📊 Получено ${data.history.length} записей`);
-            console.log(`📊 Самая старая: ${data.history[0].created_at}`);
-            console.log(`📊 Самая новая: ${data.history[data.history.length - 1].created_at}`);
-            
-            // Берем последние 30 записей (они уже в правильном порядке ASC)
             const history = data.history.slice(-30);
             createHistoryChart(history);
         } else {
-            console.log('📊 Нет данных для графика');
             const canvas = document.getElementById('historyChart');
             if (canvas) {
                 const ctx = canvas.getContext('2d');
@@ -635,16 +608,13 @@ async function loadComputerHistory(computerId) {
             }
         }
     } catch (error) {
-        console.error('❌ Ошибка загрузки истории:', error);
+        console.error('Ошибка загрузки истории:', error);
     }
 }
 
 function createHistoryChart(history) {
     const canvas = document.getElementById('historyChart');
-    if (!canvas) {
-        console.error('❌ Canvas не найден');
-        return;
-    }
+    if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -654,11 +624,7 @@ function createHistoryChart(history) {
         currentChart = null;
     }
     
-    // Если нет данных - показываем сообщение
     if (!history || history.length === 0) {
-        console.log('📊 Нет данных для графика');
-        
-        // Очищаем canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.font = '14px Arial';
         ctx.fillStyle = '#999';
@@ -667,7 +633,6 @@ function createHistoryChart(history) {
         return;
     }
     
-    // Фильтруем данные - удаляем записи с null
     const validHistory = history.filter(item => 
         item.cpu_load !== null && 
         item.cpu_load !== undefined && 
@@ -675,7 +640,6 @@ function createHistoryChart(history) {
     );
     
     if (validHistory.length === 0) {
-        console.log('📊 Нет валидных данных для графика');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.font = '14px Arial';
         ctx.fillStyle = '#999';
@@ -684,10 +648,8 @@ function createHistoryChart(history) {
         return;
     }
     
-    // Берем последние 30 записей (но они уже в правильном порядке ASC)
     const limitedHistory = validHistory.slice(-30);
     
-    // Форматируем время
     const labels = limitedHistory.map(item => {
         const date = new Date(item.created_at);
         return date.toLocaleTimeString('ru-RU', { 
@@ -696,35 +658,21 @@ function createHistoryChart(history) {
         });
     });
     
-    // Данные CPU
     const cpuData = limitedHistory.map(item => {
         let val = parseFloat(item.cpu_load);
         return isNaN(val) ? 0 : val;
     });
     
-    // Данные RAM
     const ramData = limitedHistory.map(item => {
         let val = parseFloat(item.ram_percent);
-        
-        // Если нет ram_percent, вычисляем из ram_used и ram_total
         if (isNaN(val) || val === 0) {
             if (item.ram_used && item.ram_total && item.ram_total > 0) {
                 val = (parseFloat(item.ram_used) / parseFloat(item.ram_total)) * 100;
             }
         }
-        
         return isNaN(val) ? 0 : Math.round(val * 10) / 10;
     });
     
-    console.log('📊 Данные для графика (слева направо):', {
-        count: limitedHistory.length,
-        first_time: labels[0],
-        last_time: labels[labels.length - 1],
-        first_cpu: cpuData[0],
-        last_cpu: cpuData[cpuData.length - 1]
-    });
-    
-    // Создаем график
     try {
         currentChart = new Chart(ctx, {
             type: 'line',
@@ -734,12 +682,12 @@ function createHistoryChart(history) {
                     {
                         label: 'CPU %',
                         data: cpuData,
-                        borderColor: '#2196f3',
-                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.08)',
                         borderWidth: 2,
                         pointRadius: 2,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#2196f3',
+                        pointBackgroundColor: '#00d4ff',
                         tension: 0.3,
                         fill: true,
                         order: 1
@@ -747,12 +695,12 @@ function createHistoryChart(history) {
                     {
                         label: 'RAM %',
                         data: ramData,
-                        borderColor: '#4caf50',
-                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderColor: '#00ff88',
+                        backgroundColor: 'rgba(0, 255, 136, 0.08)',
                         borderWidth: 2,
                         pointRadius: 2,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#4caf50',
+                        pointBackgroundColor: '#00ff88',
                         tension: 0.3,
                         fill: true,
                         order: 2
@@ -773,12 +721,18 @@ function createHistoryChart(history) {
                         labels: {
                             usePointStyle: true,
                             boxWidth: 8,
-                            font: { size: 11 }
+                            font: { size: 11 },
+                            color: '#b0b8c8'
                         }
                     },
                     tooltip: {
                         mode: 'index',
                         intersect: false,
+                        backgroundColor: 'rgba(10, 14, 26, 0.9)',
+                        borderColor: 'rgba(0, 212, 255, 0.3)',
+                        borderWidth: 1,
+                        titleColor: '#00d4ff',
+                        bodyColor: '#ffffff',
                         callbacks: {
                             label: function(context) {
                                 return context.dataset.label + ': ' + context.raw.toFixed(1) + '%';
@@ -791,17 +745,19 @@ function createHistoryChart(history) {
                         beginAtZero: true,
                         max: 100,
                         grid: {
-                            color: 'rgba(0,0,0,0.05)'
+                            color: 'rgba(255, 255, 255, 0.05)'
                         },
                         title: {
                             display: true,
                             text: 'Загрузка %',
-                            font: { size: 11 }
+                            font: { size: 11 },
+                            color: '#b0b8c8'
                         },
                         ticks: {
                             callback: function(value) {
                                 return value + '%';
-                            }
+                            },
+                            color: '#b0b8c8'
                         }
                     },
                     x: {
@@ -811,21 +767,22 @@ function createHistoryChart(history) {
                         title: {
                             display: true,
                             text: 'Время →',
-                            font: { size: 11 }
+                            font: { size: 11 },
+                            color: '#b0b8c8'
                         },
                         ticks: {
                             maxRotation: 45,
                             minRotation: 45,
                             autoSkip: true,
-                            maxTicksLimit: 8
+                            maxTicksLimit: 8,
+                            color: '#b0b8c8'
                         }
                     }
                 }
             }
         });
-        console.log('✅ График создан успешно, записей:', limitedHistory.length);
     } catch (error) {
-        console.error('❌ Ошибка создания графика:', error);
+        console.error('Ошибка создания графика:', error);
     }
 }
 
@@ -837,18 +794,9 @@ function closeDetailsModal() {
     }
 }
 
-// Обработчики кнопок
 document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.edit-btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const id = this.dataset.id;
-            const name = this.dataset.name;
-            if (confirm(`Редактировать компьютер "${name}"?`)) {
-                window.location.href = '/admin/computers/edit/' + id;
-            }
-        });
-    });
+    loadHallStates();
+    filterComputers();
     
     document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', function(e) {
@@ -867,51 +815,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-let autoRefreshInterval;
+let autoRefreshInterval = setInterval(async () => {
+    try {
+        const response = await fetch('/admin/computers/refresh-status');
+        const data = await response.json();
+    } catch (error) {
+        console.error('Ошибка обновления статусов:', error);
+    }
+}, 30000);
 
-function startAutoRefresh() {
-    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
-    
-    autoRefreshInterval = setInterval(async () => {
-        try {
-            const response = await fetch('/admin/computers/refresh-status');
-            const data = await response.json();
-            
-            if (data.success) {
-                // Обновляем статусы на карточках
-                document.querySelectorAll('.computer-card').forEach(card => {
-                    const computerId = card.dataset.computerId;
-                    if (data.statuses[computerId]) {
-                        const status = data.statuses[computerId];
-                        const statusSpan = card.querySelector('.computer-status');
-                        if (statusSpan) {
-                            if (status === 'online') {
-                                statusSpan.innerHTML = '🟢 Онлайн';
-                                statusSpan.style.background = '#e8f5e9';
-                                statusSpan.style.color = '#2e7d32';
-                                card.style.borderLeftColor = '#2e7d32';
-                            } else {
-                                statusSpan.innerHTML = '⚪ Оффлайн';
-                                statusSpan.style.background = '#ffebee';
-                                statusSpan.style.color = '#c62828';
-                                card.style.borderLeftColor = '#c62828';
-                            }
-                        }
-                    }
-                });
-            }
-        } catch (error) {
-            console.error('Ошибка обновления статусов:', error);
-        }
-    }, 30000); // Каждые 30 секунд
-}
-
-// Запускаем автообновление при загрузке страницы
-document.addEventListener('DOMContentLoaded', function() {
-    startAutoRefresh();
-});
-
-// Останавливаем при закрытии страницы
 window.addEventListener('beforeunload', function() {
     if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);

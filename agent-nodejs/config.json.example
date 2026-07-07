@@ -1,0 +1,23 @@
+{
+  "server_url": "http://192.168.0.100:81/monitor/api",
+  "extra_server_urls": [],
+  "hall_id": 1,
+  "hall_name": "Общий зал",
+  "update_interval": 10,
+  "name": "AUTO_FROM_WINDOWS_HOSTNAME",
+  "register_name_mode": "hostname",
+  "auto_register": true,
+  "verbose": true,
+  "rdp": {
+    "enabled": true,
+    "auto_enable": true,
+    "port": 3389
+  },
+  "computer_id": null,
+  "_notes": {
+    "server_url": "Основной адрес API. Указывайте полный путь с /api, например http://192.168.0.10:81/monitor/api.",
+    "extra_server_urls": "Запасные адреса API для LAN. Можно оставить пустой массив [].",
+    "run_bat": "RUN.bat ничего не настраивает сам, он только запускает agent.js. Все параметры берутся из config.json.",
+    "register_name_mode": "sequential = PC-01, PC-02 в зале на сервере; hostname = имя Windows; client = поле name из конфига."
+  }
+}

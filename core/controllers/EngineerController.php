@@ -18,14 +18,26 @@ class EngineerController extends Controller {
     public function dashboard() {
         $halls = $this->hallModel->getAll();
         $computersByHall = [];
+        $icons = ['🏛️', '🎮', '🖥️', '⚡', '🛰️', '🔧', '📡', '🧩'];
         
-        foreach ($halls as $hall) {
-            $computersByHall[$hall['name']] = $this->computerModel->getByHall($hall['id']);
+        foreach ($halls as &$hall) {
+            $computers = $this->computerModel->getByHall($hall['id']);
+            $computersByHall[$hall['name']] = $computers;
+            $hall['computers_count'] = count($computers);
+            $hall['online_count'] = 0;
+
+            foreach ($computers as $computer) {
+                $realStatus = $computer['real_status'] ?? $computer['status'];
+                if ($realStatus === 'online') {
+                    $hall['online_count']++;
+                }
+            }
         }
         
         $this->view('engineer/dashboard', [
             'halls' => $halls,
-            'computersByHall' => $computersByHall
+            'computersByHall' => $computersByHall,
+            'icons' => $icons
         ]);
     }
     
@@ -46,4 +58,57 @@ class EngineerController extends Controller {
         
         $this->redirect('/engineer/dashboard');
     }
+
+    public function remoteCommand() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $computerId = (int)($_POST['computer_id'] ?? 0);
+            $command = trim((string)($_POST['command'] ?? ''));
+            $computer = $computerId > 0 ? $this->computerModel->getById($computerId) : null;
+
+            if ($computer && $this->computerModel->queueRemoteCommand($computerId, $command, $_SESSION['user_id'] ?? null)) {
+                if ($command === 'reboot') {
+                    $this->computerModel->updateStatus($computerId, 'rebooting');
+                }
+                $_SESSION['success'] = 'Команда отправлена агенту';
+            } else {
+                $_SESSION['error'] = 'Не удалось отправить команду агенту';
+            }
+        }
+        
+        $this->redirect('/engineer/dashboard');
+    }
+
+    public function connectTvn() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $computerId = (int)($_POST['computer_id'] ?? 0);
+            $computer = $computerId > 0 ? $this->computerModel->getById($computerId) : null;
+            if ($computer) {
+                $this->launchTvnViewerForComputer($computer);
+            } else {
+                $_SESSION['error'] = 'Компьютер не найден';
+            }
+        }
+        
+        $this->redirect('/engineer/dashboard');
+    }
+
+    public function viewComputer($id) {
+    $computer = $this->computerModel->getById($id);
+    
+    if (!$computer) {
+        $_SESSION['error'] = 'Компьютер не найден';
+        $this->redirect('/engineer/dashboard');
+    }
+    
+    $latestData = $this->computerModel->getLatestData($id);
+    $history = $this->computerModel->getHistory($id, 30);
+    $hall = $this->hallModel->getById($computer['hall_id']);
+    
+    $this->view('engineer/view', [
+        'computer' => $computer,
+        'latest' => $latestData,
+        'history' => $history,
+        'hall' => $hall
+    ]);
+}
 }

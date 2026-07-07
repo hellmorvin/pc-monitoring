@@ -17,21 +17,37 @@ class AuthController extends Controller {
         }
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $username = $_POST['username'] ?? '';
-            $password = $_POST['password'] ?? '';
+            $username = trim($_POST['username'] ?? '');
+            $password = (string)($_POST['password'] ?? '');
             
-            $user = $this->userModel->authenticate($username, $password);
+            // Сначала проверяем, существует ли пользователь
+            $user = $this->userModel->findByUsername($username);
             
-            if ($user) {
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['user_name'] = $user['full_name'];
-                $_SESSION['user_role'] = $user['role'];
-                $_SESSION['username'] = $user['username'];
+            // Если пользователь найден, но деактивирован
+            if ($user && isset($user['is_active']) && (int)$user['is_active'] !== 1) {
+                $error = '❌ Ваш аккаунт деактивирован. Обратитесь к администратору для восстановления доступа.';
+                $this->view('auth/login', ['error' => $error]);
+                return;
+            }
+            
+            // Пытаемся аутентифицировать пользователя
+            $authenticatedUser = $this->userModel->authenticate($username, $password);
+            
+            if ($authenticatedUser) {
+                $_SESSION['user_id'] = $authenticatedUser['id'];
+                $_SESSION['user_name'] = $authenticatedUser['full_name'];
+                $_SESSION['user_role'] = strtolower(trim((string)$authenticatedUser['role']));
+                $_SESSION['username'] = $authenticatedUser['username'];
                 
                 $this->redirectBasedOnRole();
                 return;
             } else {
-                $error = 'Неверный логин или пароль';
+                // Проверяем, существует ли пользователь (но пароль неверный)
+                if ($user) {
+                    $error = '❌ Неверный пароль. Попробуйте снова.';
+                } else {
+                    $error = '❌ Пользователь с таким логином не найден.';
+                }
                 $this->view('auth/login', ['error' => $error]);
                 return;
             }

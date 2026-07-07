@@ -1,45 +1,39 @@
 @echo off
-title Установка PC Monitoring Agent в автозагрузку
-color 0A
-echo ========================================
-echo    УСТАНОВКА АВТОЗАПУСКА
-echo ========================================
-echo.
+chcp 65001 >nul
+setlocal
 
-cd /d "%~dp0"
+set "AGENT_DIR=%~dp0"
+set "STARTER=%AGENT_DIR%start-agent-hidden.vbs"
+set "TASK_NAME=PC Monitoring Agent"
 
-:: Создаем VBS скрипт для скрытого запуска
-echo CreateObject("Wscript.Shell").Run "node agent-final.js", 0, False > "%CD%\start-hidden.vbs"
-
-:: Создаем ярлык в автозагрузке
-set "STARTUP=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
-set "SHORTCUT=%STARTUP%\PC Monitoring Agent.lnk"
-
-echo.
-echo Создание ярлыка в папке автозагрузки...
-echo.
-
-:: Создаем ярлык через PowerShell
-powershell -Command "$WScriptShell = New-Object -ComObject WScript.Shell; $Shortcut = $WScriptShell.CreateShortcut('%SHORTCUT%'); $Shortcut.TargetPath = 'wscript.exe'; $Shortcut.Arguments = '%CD%\start-hidden.vbs'; $Shortcut.WorkingDirectory = '%CD%'; $Shortcut.Description = 'PC Monitoring Agent'; $Shortcut.Save()"
-
-if exist "%SHORTCUT%" (
-    echo ✅ Автозапуск успешно установлен!
-    echo.
-    echo Ярлык создан: %SHORTCUT%
-) else (
-    echo ❌ Ошибка при создании ярлыка
+net session >nul 2>nul
+if errorlevel 1 (
+    echo Requesting administrator rights to install elevated autostart...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    endlocal
+    exit /b 0
 )
 
-echo.
-echo ========================================
-echo    ГОТОВО!
-echo ========================================
-echo.
-echo Для запуска агента:
-echo   - Вручную: запустите start.bat
-echo   - Скрыто: запустите start-hidden.vbs
-echo   - При старте Windows: агент запустится автоматически
-echo.
-echo Логи работы: agent.log
-echo.
-pause
+if not exist "%STARTER%" (
+    echo start-agent-hidden.vbs not found.
+    exit /b 1
+)
+
+schtasks /Delete /TN "%TASK_NAME%" /F >nul 2>nul
+schtasks /Create /TN "%TASK_NAME%" /SC ONLOGON /RL HIGHEST /TR "wscript.exe %STARTER%" /F >nul 2>nul
+if not errorlevel 1 (
+    echo PC Monitoring Agent added to Windows Task Scheduler.
+    echo It will run hidden after Windows logon.
+    endlocal
+    exit /b 0
+)
+
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "%TASK_NAME%" /t REG_SZ /d "wscript.exe %STARTER%" /f >nul
+if errorlevel 1 (
+    echo Failed to add autostart entry.
+    exit /b 1
+)
+
+echo PC Monitoring Agent added to Windows registry autostart.
+echo It will run hidden after Windows logon.
+endlocal

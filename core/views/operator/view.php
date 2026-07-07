@@ -9,12 +9,13 @@ function getHallName($hall_id, $halls) {
     return 'Неизвестно';
 }
 
-// Определяем статус
-$realStatus = $computer['real_status'] ?? $computer['status'];
-$isOnline = ($realStatus == 'online');
-$statusColor = $realStatus == 'online' ? '#2e7d32' : '#c62828';
-$statusBg = $realStatus == 'online' ? '#e8f5e9' : '#ffebee';
-$statusText = $realStatus == 'online' ? '🟢 Онлайн' : '⚪ Оффлайн';
+// Определяем статус строго по lastPing/last_seen: свежее 60 секунд = онлайн.
+$lastPingAt = !empty($computer['last_seen']) ? strtotime((string)$computer['last_seen']) : false;
+$isOnline = $lastPingAt !== false && (time() - $lastPingAt) >= 0 && (time() - $lastPingAt) < 60;
+$realStatus = $isOnline ? 'online' : 'offline';
+$statusColor = $isOnline ? '#00ff88' : '#ff0040';
+$statusBg = $isOnline ? 'rgba(0, 255, 136, 0.1)' : 'rgba(255, 0, 64, 0.1)';
+$statusText = $isOnline ? '🟢 Онлайн' : '⚪ Оффлайн';
 
 // Форматируем uptime
 $uptimeFormatted = '—';
@@ -37,9 +38,9 @@ if (!$diskPercent && $latest['disk_used'] && $latest['disk_total'] && $latest['d
 }
 
 // Цвета для процентов
-$cpuColor = $cpuPercent > 70 ? '#dc3545' : ($cpuPercent > 40 ? '#ffc107' : '#2196f3');
-$ramColor = $ramPercent > 70 ? '#dc3545' : ($ramPercent > 40 ? '#ffc107' : '#4caf50');
-$diskColor = $diskPercent > 70 ? '#dc3545' : ($diskPercent > 40 ? '#ffc107' : '#ff9800');
+$cpuColor = $cpuPercent > 70 ? '#ff0040' : ($cpuPercent > 40 ? '#ffb700' : '#00d4ff');
+$ramColor = $ramPercent > 70 ? '#ff0040' : ($ramPercent > 40 ? '#ffb700' : '#00ff88');
+$diskColor = $diskPercent > 70 ? '#ff0040' : ($diskPercent > 40 ? '#ffb700' : '#ffb700');
 ?>
 <div class="computer-details">
     <div class="details-header">
@@ -206,20 +207,19 @@ const ctx = document.getElementById('historyChart').getContext('2d');
 const history = <?= json_encode($history ?? []) ?>;
 
 if (history && history.length > 0) {
-    // Данные идут от старых к новым
     const labels = history.map(item => {
         const date = new Date(item.created_at);
         return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    });
-    
-    const cpuData = history.map(item => item.cpu_load || 0);
+    }).reverse();
+
+    const cpuData = history.map(item => item.cpu_load || 0).reverse();
     const ramData = history.map(item => {
         if (item.ram_percent) return item.ram_percent;
         if (item.ram_used && item.ram_total && item.ram_total > 0) {
             return (item.ram_used / item.ram_total * 100).toFixed(1);
         }
         return 0;
-    });
+    }).reverse();
     
     new Chart(ctx, {
         type: 'line',
@@ -229,24 +229,24 @@ if (history && history.length > 0) {
                 {
                     label: 'CPU %',
                     data: cpuData,
-                    borderColor: '#2196f3',
-                    backgroundColor: 'rgba(33, 150, 243, 0.05)',
+                    borderColor: '#00d4ff',
+                    backgroundColor: 'rgba(0, 212, 255, 0.08)',
                     borderWidth: 2,
                     pointRadius: 2,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: '#2196f3',
+                    pointBackgroundColor: '#00d4ff',
                     tension: 0.3,
                     fill: true
                 },
                 {
                     label: 'RAM %',
                     data: ramData,
-                    borderColor: '#4caf50',
-                    backgroundColor: 'rgba(76, 175, 80, 0.05)',
+                    borderColor: '#00ff88',
+                    backgroundColor: 'rgba(0, 255, 136, 0.08)',
                     borderWidth: 2,
                     pointRadius: 2,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: '#4caf50',
+                    pointBackgroundColor: '#00ff88',
                     tension: 0.3,
                     fill: true
                 }
@@ -255,21 +255,20 @@ if (history && history.length > 0) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false
-            },
+            interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: {
                     position: 'top',
-                    labels: {
-                        usePointStyle: true,
-                        boxWidth: 8
-                    }
+                    labels: { usePointStyle: true, boxWidth: 8, color: '#b0b8c8' }
                 },
                 tooltip: {
                     mode: 'index',
                     intersect: false,
+                    backgroundColor: 'rgba(10, 14, 26, 0.9)',
+                    borderColor: 'rgba(0, 212, 255, 0.3)',
+                    borderWidth: 1,
+                    titleColor: '#00d4ff',
+                    bodyColor: '#ffffff',
                     callbacks: {
                         label: function(context) {
                             return context.dataset.label + ': ' + context.raw.toFixed(1) + '%';
@@ -281,35 +280,14 @@ if (history && history.length > 0) {
                 y: {
                     beginAtZero: true,
                     max: 100,
-                    grid: {
-                        color: 'rgba(0,0,0,0.05)'
-                    },
-                    title: {
-                        display: true,
-                        text: 'Загрузка %',
-                        font: { size: 12 }
-                    },
-                    ticks: {
-                        callback: function(value) {
-                            return value + '%';
-                        }
-                    }
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    title: { display: true, text: 'Загрузка %', font: { size: 12 }, color: '#b0b8c8' },
+                    ticks: { callback: function(value) { return value + '%'; }, color: '#b0b8c8' }
                 },
                 x: {
-                    grid: {
-                        display: false
-                    },
-                    title: {
-                        display: true,
-                        text: 'Время →',
-                        font: { size: 12 }
-                    },
-                    ticks: {
-                        maxRotation: 45,
-                        minRotation: 45,
-                        autoSkip: true,
-                        maxTicksLimit: 10
-                    }
+                    grid: { display: false },
+                    title: { display: true, text: 'Время →', font: { size: 12 }, color: '#b0b8c8' },
+                    ticks: { maxRotation: 45, minRotation: 45, autoSkip: true, maxTicksLimit: 10, color: '#b0b8c8' }
                 }
             }
         }
@@ -319,286 +297,3 @@ if (history && history.length > 0) {
 }
 </script>
 
-<style>
-.computer-details {
-    padding: 24px;
-    background: #f5f5f5;
-    min-height: 100vh;
-}
-
-.details-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.back-button {
-    background: white;
-    border: 1px solid #e0e0e0;
-    border-radius: 12px;
-    padding: 8px 16px;
-    text-decoration: none;
-    color: #666;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.back-button:hover {
-    background: #f0f0f0;
-    border-color: #2196f3;
-    color: #2196f3;
-}
-
-.details-header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin: 0;
-}
-
-.status-badge {
-    padding: 8px 16px;
-    border-radius: 30px;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.info-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 32px;
-}
-
-.info-card {
-    background: white;
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-.info-icon {
-    font-size: 1.8rem;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f8f9fa;
-    border-radius: 12px;
-}
-
-.info-content {
-    flex: 1;
-}
-
-.info-label {
-    display: block;
-    font-size: 0.75rem;
-    color: #999;
-    margin-bottom: 4px;
-}
-
-.info-value {
-    font-weight: 600;
-    color: #1a1a1a;
-}
-
-.specs-section {
-    margin-bottom: 32px;
-}
-
-.specs-section h2 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 20px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e0e0e0;
-}
-
-.specs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-}
-
-.spec-card {
-    background: white;
-    border-radius: 20px;
-    padding: 20px;
-    display: flex;
-    gap: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.spec-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-}
-
-.spec-icon {
-    font-size: 2rem;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
-    border-radius: 16px;
-}
-
-.spec-details {
-    flex: 1;
-}
-
-.spec-title {
-    font-size: 0.8rem;
-    color: #999;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
-    display: block;
-}
-
-.spec-value {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 4px;
-    display: block;
-}
-
-.spec-sub {
-    font-size: 0.75rem;
-    color: #666;
-    display: block;
-}
-
-.progress-wrapper {
-    margin-top: 12px;
-}
-
-.progress-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.7rem;
-    color: #666;
-    margin-bottom: 6px;
-}
-
-.progress-bar {
-    background: #e0e0e0;
-    border-radius: 10px;
-    height: 6px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    border-radius: 10px;
-    transition: width 0.3s ease;
-}
-
-.temp-info {
-    font-size: 0.7rem;
-    color: #666;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #f0f0f0;
-}
-
-.stats-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 0.85rem;
-}
-
-.stats-row span {
-    color: #666;
-}
-
-.stats-row strong {
-    color: #1a1a1a;
-}
-
-.history-section {
-    background: white;
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-
-.history-section h2 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 20px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e0e0e0;
-}
-
-.chart-container {
-    height: 350px;
-    position: relative;
-}
-
-.no-data {
-    text-align: center;
-    padding: 48px;
-    color: #999;
-    background: #fafafa;
-    border-radius: 16px;
-}
-
-/* Адаптивность */
-@media (max-width: 768px) {
-    .computer-details {
-        padding: 16px;
-    }
-    
-    .details-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .specs-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .spec-card {
-        flex-direction: column;
-        text-align: center;
-    }
-    
-    .spec-icon {
-        margin: 0 auto;
-    }
-    
-    .progress-header {
-        font-size: 0.65rem;
-    }
-    
-    .chart-container {
-        height: 250px;
-    }
-}
-</style>

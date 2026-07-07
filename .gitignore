@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+package-lock.json
+
+# Logs
+*.log
+agent-nodejs/*.log
+agent-nodejs/api/*.log
+
+# Config files with sensitive data
+agent-nodejs/config.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp

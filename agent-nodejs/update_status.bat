@@ -1,3 +1,0 @@
-@echo off
-cd /d "C:\Users\Alex\OneDrive\Desktop\OSPanel\domains\pc-monitoring12"
-php -r "require_once 'config/config.php'; require_once 'core/Database.php'; $db = Database::getInstance()->getConnection(); $db->exec('UPDATE computers SET status = CASE WHEN last_seen > DATE_SUB(NOW(), INTERVAL 2 MINUTE) THEN \"online\" WHEN last_seen > DATE_SUB(NOW(), INTERVAL 30 MINUTE) THEN \"away\" ELSE \"offline\" END');"
